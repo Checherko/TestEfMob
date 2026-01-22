@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  test:
+    build: .
+    volumes:
+      - ./allure-results:/app/allure-results
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: >
+      sh -c "Xvfb :99 -screen 0 1920x1080x24 &
+      pytest test_automation/tests/test_login.py -v --alluredir=allure-results"
+
+  allure:
+    image: "frankescobar/allure-docker-service"
+    environment:
+      CHECK_RESULTS_EVERY_SECONDS: 5
+      KEEP_HISTORY: "TRUE"
+    ports:
+      - "5050:5050"
+    volumes:
+      - ./allure-results:/app/allure-results
+    depends_on:
+      - test
